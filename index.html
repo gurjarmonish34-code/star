@@ -1,0 +1,711 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>5 STAR HOTEL | Premium Dining</title>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
+
+:root{
+ --gold:#c8a45d;
+ --gold2:#e5c987;
+ --black:#10100f;
+ --panel:#191917;
+ --white:#f8f5ef;
+ --muted:#a6a39b;
+ --line:#35332d;
+ --green:#39845e;
+ --red:#a94940;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+ font-family:'DM Sans',sans-serif;
+ background:var(--black);
+ color:var(--white);
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+a{text-decoration:none;color:inherit}
+.topbar{
+ height:36px;background:#090909;color:var(--gold2);
+ display:flex;justify-content:center;align-items:center;
+ font-size:11px;letter-spacing:2px;
+}
+header{
+ background:#11110f;
+ border-bottom:1px solid var(--line);
+ padding:18px 6%;
+ display:flex;align-items:center;
+ justify-content:space-between;gap:20px;
+ position:sticky;top:0;z-index:50;
+}
+.brand{font-family:'Playfair Display',serif;font-size:26px;color:var(--gold)}
+.brand small{display:block;font-family:'DM Sans';font-size:9px;letter-spacing:4px;color:#ccc;margin-top:3px}
+.nav{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.nav a{font-size:13px;color:#ddd;cursor:pointer}
+.nav a:hover{color:var(--gold)}
+.nav .admin-link{color:var(--gold)}
+.menu-toggle{display:none;background:none;color:white;border:0;font-size:24px}
+.page{display:none;min-height:70vh}
+.page.active{display:block}
+.container{width:88%;max-width:1300px;margin:auto}
+.gold{color:var(--gold)}
+.eyebrow{
+ color:var(--gold);font-size:11px;
+ letter-spacing:4px;font-weight:bold;
+ text-transform:uppercase;
+}
+h1,h2,h3{font-family:'Playfair Display',serif;font-weight:600}
+.btn{
+ border:1px solid var(--gold);
+ background:var(--gold);color:#17140d;
+ padding:13px 22px;font-weight:700;
+ font-size:12px;letter-spacing:1px;
+ transition:.25s;border-radius:3px;
+}
+.btn:hover{background:var(--gold2)}
+.btn-outline{background:transparent;color:var(--gold)}
+.btn-dark{background:#292720;color:white;border-color:#444}
+.btn-green{background:var(--green);border-color:var(--green);color:white}
+.btn-red{background:var(--red);border-color:var(--red);color:white}
+.btn-small{padding:9px 13px;font-size:10px}
+.hero{
+ min-height:650px;display:flex;align-items:center;
+ background:linear-gradient(90deg,rgba(0,0,0,.88),rgba(0,0,0,.22)),
+ url('https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1800') center/cover;
+}
+.hero-content{max-width:700px;padding:90px 0}
+.hero h1{font-size:clamp(48px,7vw,88px);line-height:1.08;margin:22px 0}
+.hero p{font-size:15px;line-height:1.9;color:#ddd;max-width:550px;margin-bottom:27px}
+.hero-bottom{display:flex;gap:12px;flex-wrap:wrap}
+.section{padding:85px 0}
+.section-heading{text-align:center;margin-bottom:45px}
+.section-heading h2{font-size:clamp(32px,4vw,48px);margin:14px 0}
+.section-heading p{color:var(--muted);font-size:14px;line-height:1.8}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.feature{
+ padding:35px 25px;background:var(--panel);
+ border:1px solid var(--line);text-align:center;
+}
+.feature .symbol{font-size:30px;color:var(--gold);margin-bottom:17px}
+.feature h3{font-size:22px;margin-bottom:12px}
+.feature p{font-size:13px;line-height:1.8;color:var(--muted)}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:55px;align-items:center}
+.about-image{width:100%;height:430px;object-fit:cover}
+.about-text h2{font-size:43px;margin:16px 0}
+.about-text p{color:var(--muted);line-height:2;font-size:14px;margin-bottom:20px}
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.gallery img{width:100%;height:240px;object-fit:cover}
+.footer{
+ background:#080807;border-top:1px solid var(--line);
+ padding:55px 6% 25px;
+}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:40px}
+.footer h3{color:var(--gold);margin-bottom:18px}
+.footer p,.footer a{font-size:13px;color:var(--muted);line-height:2}
+.copyright{border-top:1px solid #302f29;margin-top:35px;padding-top:20px;text-align:center;color:#777;font-size:11px}
+.page-title{padding:55px 0 25px}
+.page-title h1{font-size:45px;margin:12px 0}
+.page-title p{color:var(--muted);font-size:13px}
+.panel{
+ background:var(--panel);border:1px solid var(--line);
+ padding:22px;border-radius:6px;margin:18px 0;
+}
+label{display:block;font-size:12px;color:#c7c3b8;margin:12px 0 5px}
+input,select{
+ width:100%;padding:13px;background:#11110f;
+ border:1px solid #48463f;color:white;border-radius:3px;
+ outline:none;
+}
+input:focus,select:focus{border-color:var(--gold)}
+.menu-tools{display:flex;gap:12px;margin:22px 0;flex-wrap:wrap}
+.menu-tools input{max-width:350px}
+.menu-tools select{max-width:200px}
+.food-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.food-card{
+ background:var(--panel);border:1px solid var(--line);
+ overflow:hidden;transition:.3s;
+}
+.food-card:hover{transform:translateY(-5px);border-color:var(--gold)}
+.food-card img{width:100%;height:215px;object-fit:cover}
+.food-info{padding:19px}
+.food-category{font-size:10px;letter-spacing:2px;color:var(--gold)}
+.food-info h3{font-size:21px;margin:9px 0}
+.food-info p{font-size:12px;line-height:1.7;color:var(--muted);min-height:40px}
+.food-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:17px}
+.food-price{font-size:20px;color:var(--gold);font-weight:700}
+.cart-row{
+ display:flex;justify-content:space-between;gap:12px;
+ align-items:center;padding:15px 0;border-bottom:1px solid var(--line);
+}
+.cart-row h4{font-size:13px}
+.cart-row small{color:var(--muted)}
+.qty{display:flex;gap:10px;align-items:center}
+.qty button{background:#333;color:white;border:0;padding:6px 10px}
+.cart-total{display:flex;justify-content:space-between;margin:20px 0;font-size:22px}
+.muted{color:var(--muted);font-size:13px;line-height:1.8}
+.notice{padding:14px;background:#302817;border-left:3px solid var(--gold);color:#e7d2a4;font-size:12px;line-height:1.8}
+.order-card{
+ background:#1c1c19;border:1px solid var(--line);
+ border-radius:5px;padding:22px;margin:14px 0;
+}
+.order-head{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.order-card h3{font-size:21px;color:var(--gold)}
+.order-card p{font-size:13px;color:#ccc;margin:9px 0}
+.order-items{padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:13px 0}
+.order-items p{display:flex;justify-content:space-between}
+.status{
+ display:inline-block;padding:7px 12px;border-radius:30px;
+ font-size:10px;font-weight:bold;letter-spacing:1px;
+ background:#344c61;color:#c6e1f8;
+}
+.status.preparing{background:#594621;color:#ffe09b}
+.status.done{background:#214b37;color:#9ae6b8}
+.status.cancelled{background:#522c29;color:#ffc3bc}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
+.stat{padding:22px;background:var(--panel);border:1px solid var(--line)}
+.stat span{font-size:12px;color:var(--muted)}
+.stat h2{font-family:'DM Sans';font-size:34px;color:var(--gold);margin-top:12px}
+.dashboard-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:25px 0}
+.dashboard-tabs button{padding:10px 16px;background:#272720;color:white;border:1px solid #444}
+.dashboard-tabs button.selected{background:var(--gold);color:#111}
+.empty{text-align:center;padding:45px;color:var(--muted);background:var(--panel);border:1px dashed #444}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.step{flex:1;min-width:100px;text-align:center;padding:15px 8px;background:#292820;color:#999;font-size:11px}
+.step.active{background:#594621;color:#ffe3a6}
+.step.completed{background:#214b37;color:#9ae6b8}
+#mobileNotice{display:none}
+@media(max-width:850px){
+ .food-grid{grid-template-columns:repeat(2,1fr)}
+ .features{grid-template-columns:1fr}
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .about-grid{grid-template-columns:1fr}
+ .footer-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:600px){
+ header{padding:14px 5%}
+ .menu-toggle{display:block}
+ .nav{display:none;position:absolute;top:100%;left:0;width:100%;background:#111;padding:20px;flex-direction:column;align-items:flex-start}
+ .nav.open{display:flex}
+ .hero{min-height:570px}
+ .hero-content{padding:60px 0}
+ .container{width:91%}
+ .food-grid{grid-template-columns:1fr}
+ .gallery{grid-template-columns:1fr 1fr}
+ .gallery img{height:160px}
+ .footer-grid{grid-template-columns:1fr}
+ .page-title h1{font-size:36px}
+ .section{padding:55px 0}
+}
+</style>
+</head>
+
+<body>
+<div class="topbar">FINE DINING • PREMIUM HOSPITALITY • EXCEPTIONAL TASTE</div>
+
+<header>
+ <div class="brand">5 STAR HOTEL<small>THE ART OF FINE DINING</small></div>
+ <button class="menu-toggle" onclick="toggleNav()">☰</button>
+ <nav class="nav" id="nav">
+  <a onclick="go('home')">Home</a>
+  <a onclick="go('menu')">Our Menu</a>
+  <a onclick="go('about')">About Us</a>
+  <a onclick="go('gallery')">Gallery</a>
+  <a onclick="go('tracking')">My Orders</a>
+  <a class="admin-link" onclick="go('staffLogin')">Staff Login</a>
+ </nav>
+</header>
+
+<!-- HOME -->
+<section class="page active" id="home">
+ <div class="hero">
+  <div class="container">
+   <div class="hero-content">
+    <div class="eyebrow">WELCOME TO 5 STAR HOTEL</div>
+    <h1>Where Every Meal Becomes A <span class="gold">Memory.</span></h1>
+    <p>Experience the finest flavours, beautiful ambience and exceptional hospitality. Discover a dining experience made for unforgettable moments.</p>
+    <div class="hero-bottom">
+     <button class="btn" onclick="go('menu')">EXPLORE OUR MENU →</button>
+     <button class="btn btn-outline" onclick="go('about')">DISCOVER OUR STORY</button>
+    </div>
+   </div>
+  </div>
+ </div>
+
+ <div class="section">
+  <div class="container">
+   <div class="section-heading">
+    <div class="eyebrow">WHY CHOOSE US</div>
+    <h2>A Taste Above The <span class="gold">Ordinary</span></h2>
+    <p>Every detail is designed to make your visit special.</p>
+   </div>
+   <div class="features">
+    <div class="feature"><div class="symbol">✧</div><h3>Premium Quality</h3><p>Carefully selected ingredients and freshly prepared meals for a memorable experience.</p></div>
+    <div class="feature"><div class="symbol">♨</div><h3>Expert Chefs</h3><p>Our kitchen brings together wonderful flavours and passion for great food.</p></div>
+    <div class="feature"><div class="symbol">♛</div><h3>Elegant Service</h3><p>Warm hospitality and attention to every detail throughout your dining experience.</p></div>
+   </div>
+  </div>
+ </div>
+
+ <div class="section" style="background:#171714">
+  <div class="container about-grid">
+   <img class="about-image" src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=900" alt="Restaurant">
+   <div class="about-text">
+    <div class="eyebrow">THE 5 STAR EXPERIENCE</div>
+    <h2>More Than Dining.<br><span class="gold">It's An Experience.</span></h2>
+    <p>At 5 STAR HOTEL, we believe great food brings people together. From our carefully crafted menu to our welcoming atmosphere, every visit is an opportunity to celebrate good taste.</p>
+    <button class="btn" onclick="go('menu')">VIEW OUR MENU →</button>
+   </div>
+  </div>
+ </div>
+
+ <div class="section">
+  <div class="container">
+   <div class="section-heading">
+    <div class="eyebrow">OUR SPECIALITIES</div>
+    <h2>Made To Delight</h2>
+   </div>
+   <div class="food-grid" id="featuredFood"></div>
+   <div class="center" style="text-align:center;margin-top:35px">
+    <button class="btn btn-outline" onclick="go('menu')">VIEW FULL MENU</button>
+   </div>
+  </div>
+ </div>
+
+ <div class="section" style="background:#171714">
+  <div class="container section-heading">
+   <div class="eyebrow">VISIT US</div>
+   <h2>Your Table. Your Experience.</h2>
+   <p>Scan the QR code placed on your table to browse the menu and order directly.</p>
+   <p class="gold" style="margin-top:15px">TABLE SERVICE • FRESHLY PREPARED • LIVE ORDER UPDATES</p>
+  </div>
+ </div>
+</section>
+
+<!-- MENU -->
+<section class="page" id="menu">
+ <div class="container">
+  <div class="page-title">
+   <div class="eyebrow">FRESH FROM OUR KITCHEN</div>
+   <h1>Our <span class="gold">Menu</span></h1>
+   <p>Explore our selection and enjoy your favourites.</p>
+  </div>
+
+  <div class="notice" id="tableNotice">Please scan the QR code on your restaurant table to begin.</div>
+
+  <div class="menu-tools">
+   <input id="searchFood" placeholder="Search your favourite food..." oninput="renderMenu()">
+   <select id="category" onchange="renderMenu()">
+    <option value="All">All Categories</option>
+    <option>Main Course</option>
+    <option>Starters</option>
+    <option>Rice & Biryani</option>
+    <option>Pizza & Snacks</option>
+    <option>Drinks</option>
+    <option>Desserts</option>
+   </select>
+  </div>
+
+  <div class="food-grid" id="foodGrid"></div>
+
+  <div class="panel" style="margin-top:50px" id="cartPanel">
+   <div class="eyebrow">YOUR SELECTION</div>
+   <h2 style="font-size:29px;margin:10px 0 20px">Your <span class="gold">Order Cart</span></h2>
+   <div id="cartList"><div class="empty">Your cart is waiting for something delicious.</div></div>
+   <div class="cart-total"><span>Grand Total</span><b class="gold" id="cartTotal">₹0</b></div>
+   <div class="two">
+    <div><label>Table Number</label><input id="orderTable" readonly></div>
+    <div><label>Special Instructions</label><input id="instructions" placeholder="Less spicy, no onion..."></div>
+   </div>
+   <button class="btn" onclick="placeOrder()">CONFIRM AND PLACE ORDER →</button>
+  </div>
+ </div>
+</section>
+
+<!-- ABOUT -->
+<section class="page" id="about">
+ <div class="container">
+  <div class="page-title"><div class="eyebrow">OUR STORY</div><h1>About <span class="gold">5 STAR HOTEL</span></h1></div>
+  <div class="about-grid">
+   <img class="about-image" src="https://images.unsplash.com/photo-1559339352-11d035aa65de?w=900" alt="Dining">
+   <div class="about-text">
+    <div class="eyebrow">PASSION FOR HOSPITALITY</div>
+    <h2>Creating Moments Worth Remembering.</h2>
+    <p>We believe a great restaurant is more than beautiful interiors. It is the combination of fresh food, skilled preparation and thoughtful service.</p>
+    <p>Our aim is to make every guest feel welcome and every meal special.</p>
+   </div>
+  </div>
+  <div class="section">
+   <div class="features">
+    <div class="feature"><h3 class="gold">Fresh</h3><p>Quality ingredients in every dish.</p></div>
+    <div class="feature"><h3 class="gold">Delicious</h3><p>Food made with care and passion.</p></div>
+    <div class="feature"><h3 class="gold">Memorable</h3><p>Service that makes you feel special.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- GALLERY -->
+<section class="page" id="gallery">
+ <div class="container">
+  <div class="page-title"><div class="eyebrow">OUR AMBIENCE</div><h1>Restaurant <span class="gold">Gallery</span></h1><p>A glimpse of our dining experience.</p></div>
+  <div class="gallery">
+   <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=700" alt="Interior">
+   <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=700" alt="Fine dining">
+   <img src="https://images.unsplash.com/photo-1559339352-11d035aa65de?w=700" alt="Restaurant">
+   <img src="https://images.unsplash.com/photo-1546549032-9571cd6b27df?w=700" alt="Food">
+   <img src="https://images.unsplash.com/photo-1547592180-85f173990554?w=700" alt="Food">
+   <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=700" alt="Dining">
+  </div>
+ </div>
+</section>
+
+<!-- CUSTOMER TRACKING -->
+<section class="page" id="tracking">
+ <div class="container">
+  <div class="page-title"><div class="eyebrow">YOUR DINING EXPERIENCE</div><h1>My <span class="gold">Orders</span></h1><p>Follow your orders from the kitchen to your table.</p></div>
+  <div id="customerOrders"><div class="empty">Your orders will appear here.</div></div>
+ </div>
+</section>
+
+<!-- STAFF LOGIN -->
+<section class="page" id="staffLogin">
+ <div class="container" style="max-width:500px;padding-top:55px">
+  <div class="panel">
+   <div class="eyebrow">AUTHORISED STAFF ONLY</div>
+   <h2 style="font-size:30px;margin:12px 0">Staff <span class="gold">Login</span></h2>
+   <p class="muted">Sign in to access restaurant order management.</p>
+   <label>Staff PIN</label>
+   <input id="staffPin" type="password" placeholder="Enter staff PIN">
+   <button class="btn" style="width:100%" onclick="staffLogin()">LOGIN TO DASHBOARD</button>
+   <p class="muted" style="margin-top:15px">The demo PIN is 5555. Change it in the JavaScript before testing. For production use proper authenticated staff accounts.</p>
+  </div>
+ </div>
+</section>
+
+<!-- STAFF DASHBOARD -->
+<section class="page" id="dashboard">
+ <div class="container">
+  <div class="page-title">
+   <div class="eyebrow">5 STAR HOTEL • MANAGEMENT</div>
+   <h1>Kitchen <span class="gold">Dashboard</span></h1>
+   <p>Manage and track all incoming restaurant orders.</p>
+   <button class="btn btn-outline btn-small" onclick="staffLogout()">LOG OUT</button>
+  </div>
+  <div class="stats">
+   <div class="stat"><span>Total Orders</span><h2 id="totalCount">0</h2></div>
+   <div class="stat"><span>New Orders</span><h2 id="newCount">0</h2></div>
+   <div class="stat"><span>Preparing</span><h2 id="prepCount">0</h2></div>
+   <div class="stat"><span>Completed</span><h2 id="doneCount">0</h2></div>
+  </div>
+  <div class="dashboard-tabs">
+   <button class="selected" onclick="setFilter('All',this)">All Orders</button>
+   <button onclick="setFilter('Received',this)">New Orders</button>
+   <button onclick="setFilter('Preparing',this)">Preparing</button>
+   <button onclick="setFilter('Done',this)">Completed</button>
+  </div>
+  <div id="dashboardOrders"><div class="empty">Waiting for live orders...</div></div>
+ </div>
+</section>
+
+<footer class="footer">
+ <div class="footer-grid">
+  <div><div class="brand">5 STAR HOTEL</div><p style="margin-top:18px;max-width:350px">A place where exceptional food, elegant ambience and warm hospitality come together.</p></div>
+  <div><h3>Explore</h3><p><a onclick="go('home')">Home</a></p><p><a onclick="go('menu')">Our Menu</a></p><p><a onclick="go('about')">About Us</a></p></div>
+  <div><h3>Experience</h3><p>Fine Dining</p><p>Premium Hospitality</p><p>Freshly Prepared Food</p></div>
+ </div>
+ <div class="copyright">© 2026 5 STAR HOTEL • ALL RIGHTS RESERVED</div>
+</footer>
+
+<script>
+// ============================================
+// FIREBASE CONFIGURATION
+// Apne Firebase project ki values yahan daalein.
+// ============================================
+
+const firebaseConfig = {
+ apiKey:"YOUR_API_KEY",
+ authDomain:"YOUR_PROJECT.firebaseapp.com",
+ databaseURL:"https://YOUR_PROJECT-default-rtdb.firebaseio.com",
+ projectId:"YOUR_PROJECT",
+ storageBucket:"YOUR_PROJECT.firebasestorage.app",
+ messagingSenderId:"YOUR_SENDER_ID",
+ appId:"YOUR_APP_ID"
+};
+
+// Change demo PIN. This is only a demo gate,
+// not secure authentication for a live business.
+const STAFF_PIN="5555";
+
+let db=null;
+let connected=false;
+let staffActive=false;
+let allOrders={};
+let cart=[];
+let activeFilter="All";
+let tableNumber=null;
+let customerIds=JSON.parse(localStorage.getItem("fiveStarMyOrders")||"[]");
+
+try{
+ if(firebaseConfig.apiKey!=="YOUR_API_KEY"){
+  firebase.initializeApp(firebaseConfig);
+  db=firebase.database();
+  connected=true;
+ }
+}catch(e){console.error(e)}
+
+const foods=[
+ {id:1,name:"Paneer Butter Masala",price:260,cat:"Main Course",desc:"Rich tomato gravy with soft cottage cheese.",img:"https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=700"},
+ {id:2,name:"Dal Makhani",price:220,cat:"Main Course",desc:"Slow-cooked black lentils in a creamy sauce.",img:"https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=700"},
+ {id:3,name:"Shahi Paneer",price:270,cat:"Main Course",desc:"A royal preparation with aromatic spices.",img:"https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=700"},
+ {id:4,name:"Veg Biryani",price:210,cat:"Rice & Biryani",desc:"Aromatic basmati rice and fresh vegetables.",img:"https://images.unsplash.com/photo-1589302168068-964664d93dc0?w=700"},
+ {id:5,name:"Jeera Rice",price:140,cat:"Rice & Biryani",desc:"Fluffy rice with roasted cumin.",img:"https://images.unsplash.com/photo-1516684732162-798a0062be99?w=700"},
+ {id:6,name:"Hara Bhara Kebab",price:190,cat:"Starters",desc:"Crispy spinach and vegetable kebabs.",img:"https://images.unsplash.com/photo-1601050690597-df0568f70950?w=700"},
+ {id:7,name:"Paneer Tikka",price:240,cat:"Starters",desc:"Grilled marinated paneer with spices.",img:"https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?w=700"},
+ {id:8,name:"Crispy Corn",price:160,cat:"Starters",desc:"Golden crunchy corn with seasoning.",img:"https://images.unsplash.com/photo-1551754655-cd27e38d2076?w=700"},
+ {id:9,name:"Margherita Pizza",price:280,cat:"Pizza & Snacks",desc:"Classic cheese and tomato pizza.",img:"https://images.unsplash.com/photo-1579751626657-72bc17010498?w=700"},
+ {id:10,name:"Classic Burger",price:180,cat:"Pizza & Snacks",desc:"Fresh burger with a delicious filling.",img:"https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=700"},
+ {id:11,name:"French Fries",price:120,cat:"Pizza & Snacks",desc:"Crispy golden potato fries.",img:"https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=700"},
+ {id:12,name:"Cold Coffee",price:140,cat:"Drinks",desc:"Chilled and creamy coffee.",img:"https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=700"},
+ {id:13,name:"Fresh Lime Soda",price:90,cat:"Drinks",desc:"Refreshing fresh lime drink.",img:"https://images.unsplash.com/photo-1513558161293-cdaf765edfd4?w=700"},
+ {id:14,name:"Chocolate Brownie",price:170,cat:"Desserts",desc:"Rich chocolate dessert.",img:"https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=700"},
+ {id:15,name:"Gulab Jamun",price:100,cat:"Desserts",desc:"Soft traditional sweet in sugar syrup.",img:"https://images.unsplash.com/photo-1666190094761-9c7a5b1c1b0f?w=700"}
+];
+
+function toggleNav(){document.getElementById("nav").classList.toggle("open")}
+
+function go(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ document.getElementById("nav").classList.remove("open");
+ if(id==="dashboard")renderDashboard();
+ if(id==="tracking")renderCustomerOrders();
+ window.scrollTo(0,0);
+}
+
+function foodCard(f){
+ return `<div class="food-card">
+ <img src="${f.img}" alt="${f.name}" onerror="this.src='https://placehold.co/600x400?text=Food'">
+ <div class="food-info">
+ <div class="food-category">${f.cat}</div>
+ <h3>${f.name}</h3><p>${f.desc}</p>
+ <div class="food-bottom"><span class="food-price">₹${f.price}</span>
+ <button class="btn btn-small" onclick="addToCart(${f.id})">ADD +</button></div>
+ </div></div>`;
+}
+
+function renderFeatured(){
+ document.getElementById("featuredFood").innerHTML=foods.slice(0,3).map(foodCard).join("");
+}
+
+function renderMenu(){
+ let search=document.getElementById("searchFood").value.toLowerCase();
+ let cat=document.getElementById("category").value;
+ let filtered=foods.filter(f=>
+  (f.name.toLowerCase().includes(search)||f.desc.toLowerCase().includes(search)) &&
+  (cat==="All"||f.cat===cat)
+ );
+ document.getElementById("foodGrid").innerHTML=
+ filtered.length?filtered.map(foodCard).join():'<div class="empty">No dishes found.</div>';
+}
+
+function addToCart(id){
+ if(!tableNumber){alert("Please scan your table QR code first.");return}
+ let f=foods.find(x=>x.id===id);
+ let old=cart.find(x=>x.id===id);
+ if(old)old.qty++;else cart.push({...f,qty:1});
+ renderCart();
+ document.getElementById("cartPanel").scrollIntoView({behavior:"smooth"});
+}
+
+function changeQty(id,n){
+ let f=cart.find(x=>x.id===id);
+ if(!f)return;
+ f.qty+=n;
+ if(f.qty<=0)cart=cart.filter(x=>x.id!==id);
+ renderCart();
+}
+
+function renderCart(){
+ let box=document.getElementById("cartList");
+ box.innerHTML=cart.length?cart.map(f=>`
+ <div class="cart-row">
+ <div><h4>${f.name}</h4><small>₹${f.price} per item</small></div>
+ <div class="qty"><button onclick="changeQty(${f.id},-1)">−</button>${f.qty}<button onclick="changeQty(${f.id},1)">+</button></div>
+ <b class="gold">₹${f.price*f.qty}</b>
+ </div>`).join():'<div class="empty">Your cart is empty.</div>';
+ document.getElementById("cartTotal").textContent="₹"+cart.reduce((s,f)=>s+f.price*f.qty,0);
+}
+
+async function placeOrder(){
+ if(!connected){alert("Firebase setup is required for live ordering.");return}
+ if(!tableNumber){alert("Please scan your table QR code.");return}
+ if(!cart.length){alert("Please add items to your cart.");return}
+
+ const btn=document.querySelector("#cartPanel .btn");
+ btn.disabled=true;
+ try{
+  const ref=db.ref("orders").push();
+  const order={
+   id:ref.key,
+   table:tableNumber,
+   items:cart.map(f=>({name:f.name,price:f.price,qty:f.qty})),
+   total:cart.reduce((s,f)=>s+f.price*f.qty,0),
+   instructions:document.getElementById("instructions").value.trim(),
+   status:"Received",
+   createdAt:Date.now()
+  };
+  await ref.set(order);
+  customerIds.push(ref.key);
+  localStorage.setItem("fiveStarMyOrders",JSON.stringify(customerIds));
+  cart=[];
+  renderCart();
+  document.getElementById("instructions").value="";
+  alert("Your order has been sent to our kitchen!");
+  subscribeCustomerOrders();
+  go("tracking");
+ }catch(e){alert("Could not place order: "+e.message)}
+ finally{btn.disabled=false}
+}
+
+function statusClass(s){
+ return s==="Done"?"done":s==="Preparing"?"preparing":s==="Cancelled"?"cancelled":"";
+}
+
+function orderCard(o,staff=false){
+ let steps=["Received","Preparing","Done"];
+ let current=steps.indexOf(o.status);
+ return `<div class="order-card">
+ <div class="order-head">
+ <div><h3>ORDER #${String(o.id).slice(-6).toUpperCase()}</h3>
+ <p>Table ${o.table} · ${new Date(o.createdAt).toLocaleString()}</p></div>
+ <span class="status ${statusClass(o.status)}">${o.status}</span>
+ </div>
+ <div class="order-items">
+ ${o.items.map(i=>`<p><span>${i.name} × ${i.qty}</span><b>₹${i.price*i.qty}</b></p>`).join("")}
+ </div>
+ ${o.instructions?`<p><b>Special request:</b> ${escapeHTML(o.instructions)}</p>`:""}
+ <div class="order-head"><b>Total</b><b class="gold">₹${o.total}</b></div>
+ <div class="steps">
+ ${steps.map((s,i)=>`<div class="step ${i<current?"completed":i===current?"active":""}">${s}</div>`).join("")}
+ </div>
+ ${staff&&o.status!=="Done"&&o.status!=="Cancelled"?`
+ <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:18px">
+ ${o.status==="Received"?`<button class="btn btn-small" onclick="updateOrder('${o.id}','Preparing')">START PREPARING</button>`:""}
+ <button class="btn btn-green btn-small" onclick="updateOrder('${o.id}','Done')">MARK AS DONE ✓</button>
+ </div>`:""}
+ </div>`;
+}
+
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+async function updateOrder(id,status){
+ if(!connected)return;
+ try{await db.ref("orders/"+id+"/status").set(status)}
+ catch(e){alert("Update failed: "+e.message)}
+}
+
+function staffLogin(){
+ if(document.getElementById("staffPin").value!==STAFF_PIN){
+  alert("Incorrect PIN.");return;
+ }
+ staffActive=true;
+ go("dashboard");
+}
+
+function staffLogout(){
+ staffActive=false;
+ go("home");
+}
+
+function setFilter(filter,button){
+ activeFilter=filter;
+ document.querySelectorAll(".dashboard-tabs button").forEach(b=>b.classList.remove("selected"));
+ button.classList.add("selected");
+ renderDashboard();
+}
+
+function renderDashboard(){
+ if(!staffActive){go("staffLogin");return}
+ let list=Object.values(allOrders).sort((a,b)=>b.createdAt-a.createdAt);
+ document.getElementById("totalCount").textContent=list.length;
+ document.getElementById("newCount").textContent=list.filter(o=>o.status==="Received").length;
+ document.getElementById("prepCount").textContent=list.filter(o=>o.status==="Preparing").length;
+ document.getElementById("doneCount").textContent=list.filter(o=>o.status==="Done").length;
+ let filtered=activeFilter==="All"?list:list.filter(o=>o.status===activeFilter);
+ document.getElementById("dashboardOrders").innerHTML=
+ filtered.length?filtered.map(o=>orderCard(o,true)).join():'<div class="empty">No orders in this section.</div>';
+}
+
+function renderCustomerOrders(){
+ let list=Object.values(customerOrders).sort((a,b)=>b.createdAt-a.createdAt);
+ document.getElementById("customerOrders").innerHTML=
+ list.length?list.map(o=>orderCard(o)).join():'<div class="empty">No orders found on this device. Place an order from your table menu.</div>';
+}
+
+function subscribeCustomerOrders(){
+ if(!connected)return;
+ customerIds.forEach(id=>{
+  db.ref("orders/"+id).on("value",snap=>{
+   let o=snap.val();
+   if(o)customerOrders[id]=o;
+   else delete customerOrders[id];
+   renderCustomerOrders();
+  });
+ });
+}
+
+function startFirebase(){
+ if(!connected){
+  document.getElementById("tableNotice").textContent=
+  "Firebase is not configured. Add your project configuration to enable ordering.";
+  return;
+ }
+
+ db.ref(".info/connected").on("value",s=>{
+  console.log("Firebase connection:",s.val()?"Connected":"Disconnected");
+ });
+
+ // Real-time listener: kitchen receives new orders and updates.
+ db.ref("orders").on("value",snap=>{
+  allOrders=snap.val()||{};
+  if(staffActive)renderDashboard();
+ });
+
+ subscribeCustomerOrders();
+}
+
+// Read table number from pre-existing QR URL
+function readTable(){
+ const params=new URLSearchParams(location.search);
+ const value=params.get("table");
+ if(value && /^[1-9]$|^10$/.test(value)){
+  tableNumber=Number(value);
+  document.getElementById("orderTable").value="Table "+tableNumber;
+  document.getElementById("tableNotice").textContent=
+  "Welcome! You are ordering from Table "+tableNumber+". Enjoy your meal.";
+  go("menu");
+ }else{
+  document.getElementById("tableNotice").textContent=
+  "Please scan the QR code placed on your table to start ordering.";
+  document.getElementById("orderTable").value="Scan table QR first";
+ }
+}
+
+renderFeatured();
+renderMenu();
+renderCart();
+readTable();
+startFirebase();
+</script>
+</body>
+</html>
